@@ -1,0 +1,30 @@
+version: "3.9"
+
+services:
+  sleepos:
+    build: .
+    container_name: sleepos_chat
+    restart: unless-stopped
+    volumes:
+      - sleepos_data:/data
+    ports:
+      - "8080:8080"   # OAuth callback server
+    env_file:
+      - .env
+    environment:
+      DB_PATH: /data/sleepos.db
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sqlite3; sqlite3.connect('/data/sleepos.db').close()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  sleepos_data:
+    driver: local
